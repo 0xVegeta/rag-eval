@@ -7,6 +7,13 @@ from rag.load import Document
 
 TOP = 3  # how many documents go into the prompt
 
+# What people say -> what the handbook says.
+SAME_MEANING = {
+    "vacation": "annual leave",
+    "holiday": "annual leave",
+    "pto": "annual leave",
+}
+
 
 @dataclass
 class Hit:
@@ -17,6 +24,9 @@ class Hit:
 
 def search(question, documents):
     asked = words(question)
+    for said, written in SAME_MEANING.items():
+        if said in asked:
+            asked |= words(written)
     contents = [words(f"{d.title} {d.text}") for d in documents]
 
     # A word found in few documents says more than a word found in all of them.
