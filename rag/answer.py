@@ -1,4 +1,5 @@
 """Turns a question into an answer."""
+import re
 from dataclasses import asdict
 
 from rag.llm import ask_model
@@ -17,8 +18,12 @@ def answer(question, fresh=False):
         documents = load_documents()
         s.out = {"documents": [{"name": d.name, "title": d.title, "words": len(d.text.split())} for d in documents]}
 
+    with step("pick", question=question) as s:
+        picked = pick_by_title(question, documents)
+        s.out = {"documents": [{"name": picked.name, "title": picked.title, "words": len(picked.text.split())}]}
+
     with step("prompt", question=question) as s:
-        prompt = build_prompt(question, documents)
+        prompt = build_prompt(question, [picked])
         s.out = {"instructions": INSTRUCTIONS, "prompt": prompt, "words": len(prompt.split())}
 
     with step("model", prompt=prompt) as s:
@@ -31,3 +36,13 @@ def answer(question, fresh=False):
 def build_prompt(question, documents):
     pasted = "\n\n".join(f"Document: {d.title}\n{d.text}" for d in documents)
     return f"{pasted}\n\nQuestion: {question}"
+
+
+def pick_by_title(question, documents):
+    """The one document whose title shares the most words with the question."""
+    asked = words(question)
+    return max(documents, key=lambda d: len(asked & words(d.title)))
+
+
+def words(text):
+    return set(re.findall(r"[a-z0-9-]+", text.lower()))
