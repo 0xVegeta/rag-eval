@@ -15,23 +15,25 @@ class Hit:
     matched: list  # words found in both, the rarest first
 
 
-# HINT 1: Build the search here, search(question, documents). Score every document by the words it
-# shares with the question, and return the best few.
-# HINT 2: First find out what each word of the question is worth. Count how many documents have
-# it: in all of them, it is worth nothing. In one of them, it is worth a lot. In none, it belongs
-# in unknown.
-# HINT 3: Then the score of a document is the sum of what its matched words are worth. Make one
-# Hit per document, sort them by score, drop those without points, keep the first TOP.
-# HINT 4: In Python, math.log(len(documents) / found_in) is a good worth for a word: 0 when every
-# document has it, and higher the rarer it is.
-# a & b is what two sets share. hits.sort(key=lambda h: h.score, reverse=True) sorts, best first.
-# hits[:TOP] is hits.slice(0, TOP).
-
 def search(question, documents):
-    question_words = words(question)
-    document_words = words()
+    asked = words(question)
+    contents = [words(f"{d.title} {d.text}") for d in documents]
 
+    # A word found in few documents says more than a word found in all of them.
+    rarity = {}
+    for word in asked:
+        found_in = sum(word in content for content in contents)
+        if found_in:
+            rarity[word] = math.log(len(documents) / found_in)
 
+    hits = []
+    for document, content in zip(documents, contents):
+        matched = sorted(asked & content, key=rarity.get, reverse=True)
+        hits.append(Hit(document, sum(rarity[w] for w in matched), matched))
+    hits.sort(key=lambda hit: hit.score, reverse=True)
+
+    unknown = sorted(asked - set(rarity))
+    return [hit for hit in hits[:TOP] if hit.score > 0], unknown
 
 
 def words(text):
