@@ -5,12 +5,16 @@
 
 # ---------- 1. Bring in tools ----------
 
+# sys is used here for sys.stderr, the terminal's second output, made for logs and errors.
+import sys
+
 # asdict comes with Python. This file uses it on one object: the Reply that ask_model() returns.
 # A Reply has fixed fields, read with a dot. asdict copies them into a dict, a plain set of
 # names and values like { text: "..." } in JavaScript. A dict can be turned into JSON, a Reply can't.
 #   reply = Reply(text="A tent for...", tokens_in=714, ...)     reply.text   ->   "A tent for..."
 #   asdict(reply)   ->   {"text": "A tent for...", "tokens_in": 714, ...}
 from dataclasses import asdict
+from pathlib import Path
 
 # ask_model() sends text to the language model and returns its reply. It lives in rag/llm.py.
 from rag.llm import ask_model
@@ -34,6 +38,8 @@ INSTRUCTIONS = (
     "Give a specific answer, not general advice."
 )
 
+DOCUMENT=Path(__file__).parent.parent.parent/"material"/"docs"/"annual-leave.md"
+
 
 # ---------- 3. The pipeline ----------
 
@@ -52,7 +58,7 @@ def answer(question, fresh=False):
     with step("prompt", question=question) as s:
         # Put the text for the model into the variable prompt.
         #   prompt = "What is a three-season tent?"
-        prompt = question
+        prompt = f"Document:\n{DOCUMENT.read_text()}\n\nQuestion:{question}"
 
         # Note what this step made, so the course page can show it. The answer doesn't need this line.
         s.out = {"instructions": INSTRUCTIONS, "prompt": prompt}
@@ -67,7 +73,15 @@ def answer(question, fresh=False):
         #   reply.tokens_in    714     how much the model read (a token is a word or a piece of one)
         #   reply.tokens_out   93      how much it wrote
         #   reply.saved        True    the reply came from .cache, so this call was free
+
+        # breakpoint()
+
         reply = ask_model(INSTRUCTIONS, prompt, fresh)
+
+        # A log for debugging, like console.error() in JavaScript. It prints:
+        #   [log] model=claude-haiku-5-5 saved=True
+        # file=sys.stderr keeps it out of the answer. A plain print() would show up inside it on the course page.
+        print(f"[log] model={reply.model} saved={reply.saved} {type(reply)} ", file=sys.stderr)
 
         # Note the whole reply for the course page. It has to be a dict there, so asdict() converts it.
         s.out = asdict(reply)
