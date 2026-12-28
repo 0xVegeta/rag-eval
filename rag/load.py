@@ -12,10 +12,6 @@ class Document:
     text: str
 
 
-def load_documents():
-    return [read(path) for path in sorted(DOCS.glob("*.md"))]
-
-
 def read(path):
     # Each file starts with a small header between two "---" lines.
     _, header, text = path.read_text().split("---\n", 2)

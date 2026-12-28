@@ -26,8 +26,3 @@ def answer(question, fresh=False):
         s.out = asdict(reply)
 
     return reply.text
-
-
-def build_prompt(question, documents):
-    pasted = "\n\n".join(f"Document: {d.title}\n{d.text}" for d in documents)
-    return f"{pasted}\n\nQuestion: {question}"
