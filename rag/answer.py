@@ -28,13 +28,6 @@ def answer(question, fresh=False):
     return reply.text
 
 
-# HINT 1: Build one common function here, build_prompt(question, documents), that bundles all the
-# documents and the question into one prompt.
-# HINT 2: For each document: its title, then its text. An empty line between documents. The
-# question comes last, so the model reads it right before it answers.
-# HINT 3: In Python, f"Document: {d.title}\n{d.text}" is a template string, like backticks with
-# ${} in JavaScript.
-# "\n\n".join(texts) is texts.join("\n\n").
 def build_prompt(question, documents):
     pasted = "\n\n".join(f"Document: {d.title}\n{d.text}" for d in documents)
     return f"{pasted}\n\nQuestion: {question}"

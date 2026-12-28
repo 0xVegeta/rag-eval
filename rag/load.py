@@ -12,21 +12,8 @@ class Document:
     text: str
 
 
-# HINT 1: Build one function here, load_documents(), that reads every .md file in docs/ and
-# returns a list of Documents.
-# HINT 2: read(path) below already does the work for one file. So: get all the paths, call read()
-# on each one, return the results as a list.
-# HINT 3: In Python, DOCS.glob("*.md") gives all the paths, and sorted(...) puts them in order.
-# [f(x) for x in things] is Python's things.map(x => f(x)).
-def load_documents:
-    file = open("doc/annual-leave.md")
-
-    try:
-        file_text = file.read()
-    finally:
-        file.close()
-        
-
+def load_documents():
+    return [read(path) for path in sorted(DOCS.glob("*.md"))]
 
 
 def read(path):
