@@ -7,6 +7,13 @@ from rag.load import Document
 
 TOP = 3  # how many documents go into the prompt
 
+# What people say -> what the handbook says.
+SAME_MEANING = {
+    "vacation": "annual leave",
+    "holiday": "annual leave",
+    "pto": "annual leave",
+}
+
 
 @dataclass
 class Hit:
@@ -15,15 +22,11 @@ class Hit:
     matched: list  # words found in both, the rarest first
 
 
-# HINT 1: Keep a small table above this function: what people say, and what the handbook says
-# instead.
-# HINT 2: Use it right after the question was split into words: when one of them is in the table,
-# add the handbook's words to the set, before anything is scored.
-# HINT 3: In Python, {"vacation": "annual leave"} is an object literal, and table.items() is
-# Object.entries(table).
-# asked |= words("annual leave") adds words to a set.
 def search(question, documents):
     asked = words(question)
+    for said, written in SAME_MEANING.items():
+        if said in asked:
+            asked |= words(written)
     contents = [words(f"{d.title} {d.text}") for d in documents]
 
     # A word found in few documents says more than a word found in all of them.
