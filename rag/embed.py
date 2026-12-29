@@ -9,9 +9,10 @@ SAVED = Path(__file__).parent.parent / ".cache" / "models"
 
 
 def embed_documents(documents):
-    """A pair for every document: the document and its embedding."""
-    embeddings = embed([f"{d.title}\n{d.text}" for d in documents])
-    return list(zip(documents, embeddings))
+    """A pair for every paragraph: the document it is from, and the paragraph's embedding."""
+    paragraphs = [(d, text) for d in documents for text in d.text.split("\n\n")]
+    embeddings = embed([f"{d.title}\n{text}" for d, text in paragraphs])
+    return [(d, embedding) for (d, _), embedding in zip(paragraphs, embeddings)]
 
 
 def embed(texts):

@@ -13,8 +13,12 @@ class Hit:
 
 
 def search(asked, embedded):
-    hits = [Hit(document, similarity(asked, embedding)) for document, embedding in embedded]
-    return sorted(hits, key=lambda hit: hit.score, reverse=True)
+    best = {}  # name of a document -> the hit of its best paragraph
+    for document, embedding in embedded:
+        hit = Hit(document, similarity(asked, embedding))
+        if document.name not in best or hit.score > best[document.name].score:
+            best[document.name] = hit
+    return sorted(best.values(), key=lambda hit: hit.score, reverse=True)
 
 
 def similarity(a, b):
