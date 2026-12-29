@@ -15,6 +15,13 @@ class Hit:
     matched: list  # words found in both, the rarest first
 
 
+# HINT 1: Keep a small table above this function: what people say, and what the handbook says
+# instead.
+# HINT 2: Use it right after the question was split into words: when one of them is in the table,
+# add the handbook's words to the set, before anything is scored.
+# HINT 3: In Python, {"vacation": "annual leave"} is an object literal, and table.items() is
+# Object.entries(table).
+# asked |= words("annual leave") adds words to a set.
 def search(question, documents):
     asked = words(question)
     contents = [words(f"{d.title} {d.text}") for d in documents]
