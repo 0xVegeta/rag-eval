@@ -51,7 +51,7 @@ def ask_model(instructions, prompt, fresh=False):
 
 def _ask_openai(model, instructions, prompt):
     if not os.environ.get("OPENAI_API_KEY"):
-        raise ModelError("No OPENAI_API_KEY found. Add it to project/.env and run again.")
+        raise ModelError("No OPENAI_API_KEY found. Add it to .env and run again.")
     import openai
 
     try:
@@ -63,7 +63,7 @@ def _ask_openai(model, instructions, prompt):
             max_output_tokens=4000,
         )
     except openai.AuthenticationError:
-        raise ModelError("OpenAI rejected the key in project/.env.")
+        raise ModelError("OpenAI rejected the key in .env.")
     except openai.RateLimitError as e:
         raise ModelError(f"OpenAI refused the call: rate limit or no credit left. {e}")
     except openai.APIError as e:

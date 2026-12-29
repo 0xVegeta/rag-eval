@@ -1,6 +1,6 @@
 """Records what each step received and what it produced.
 
-The studio sets RAG_TRACE=1 and reads these lines to draw the checkpoints.
+Set RAG_TRACE=1 to print every step as a line of JSON that starts with @@.
 """
 import json
 import os
